@@ -34,13 +34,14 @@ async function run() {
     // create recipe
     app.post('/recipes', async(req,res)=>{
       const newRecipe=req.body;
-      console.log(newRecipe)
-      const result= await recipesCollection.insertOne(newRecipe)
+      const result= await recipesCollection.insertOne(newRecipe);
+      res.send(result)
     })
 
     // read all recipes
     app.get('/recipes', async(req,res)=>{
-
+      const result=await recipesCollection.find().toArray();
+      res.send(result)
     })
     // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
