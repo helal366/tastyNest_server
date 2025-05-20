@@ -10,7 +10,8 @@ app.use(express.json());
 
 // console.log(process.env.USER_NAME)
 // console.log(process.env.USER_PASSWORD)
-const uri = `mongodb+srv://${process.env.USER_NAME}:${process.env.USER_PASSWORD}@cluster0.rnwxqk9.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+// const uri = `mongodb+srv://process.env.USER_NAME:process.env.USER_PASSWORD@cluster0.rxrhcfh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.USER_NAME}:${process.env.USER_PASSWORD}@cluster0.rxrhcfh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -20,20 +21,33 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   }
 });
-
+// helal56876
+// uGdGI5ILzURJdiPp //AsjBLriaa2rmN87c
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
 
     // create database
     const recipesCollection=client.db('recipesList').collection('recipes');
+
+    // create recipe
+    app.post('/recipes', async(req,res)=>{
+      const newRecipe=req.body;
+      console.log(newRecipe)
+      const result= await recipesCollection.insertOne(newRecipe)
+    })
+
+    // read all recipes
+    app.get('/recipes', async(req,res)=>{
+
+    })
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
-    await client.close();
+    // await client.close();
   }
 }
 run().catch(console.dir);
