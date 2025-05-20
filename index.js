@@ -21,8 +21,7 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   }
 });
-// helal56876
-// uGdGI5ILzURJdiPp //AsjBLriaa2rmN87c
+
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
@@ -52,6 +51,22 @@ async function run() {
       const result =await recipesCollection.findOne(query);
       res.send(result)
     } )
+    // update like count
+    app.patch('/recipes/:id', async(req,res)=>{
+      const id=req.params.id;
+      const likeCount=req.body.likeCount;
+      const filter={
+        _id: new ObjectId(id)
+      }
+      const updatedDoc={
+        $set: {
+          likeCount
+        }
+      }
+      const result = await recipesCollection.updateOne(filter, updatedDoc);
+      res.send(result)
+
+    })
     // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
