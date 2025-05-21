@@ -8,9 +8,6 @@ const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 app.use(cors());
 app.use(express.json());
 
-// console.log(process.env.USER_NAME)
-// console.log(process.env.USER_PASSWORD)
-// const uri = `mongodb+srv://process.env.USER_NAME:process.env.USER_PASSWORD@cluster0.rxrhcfh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 const uri = `mongodb+srv://${process.env.USER_NAME}:${process.env.USER_PASSWORD}@cluster0.rxrhcfh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -75,6 +72,19 @@ async function run() {
       };
       const result = await recipesCollection.deleteOne(query);
       res.send(result)
+    })
+    // update single recipe
+    app.put('/recipes/:id',async(req, res)=>{
+      const id=req.params.id;
+      const filter={
+        _id: new ObjectId(id)
+      };
+      const updatedRecipe=req.body;
+      const updatedDoc={
+        $set: updatedRecipe
+      };
+      const result=await recipesCollection.updateOne(filter, updatedDoc);
+      res.send(result);
     })
     // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
