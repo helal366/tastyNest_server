@@ -85,6 +85,11 @@ async function run() {
       };
       const result=await recipesCollection.updateOne(filter, updatedDoc);
       res.send(result);
+    });
+    // top six likeCount sort and limit
+    app.get('/recipes/top-six-like-count',async(req,res)=>{
+      const result=await recipesCollection.find().sort({likeCount: -1, _id:1}).limit(6).toArray()
+      res.send(result);
     })
     // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
