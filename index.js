@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const app=express();
-const port=process.env.PORT || 5000;
+const app = express();
+const port = process.env.PORT || 5000;
 require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 // middlewire
@@ -25,37 +25,41 @@ async function run() {
     // await client.connect();
 
     // create database
-    const recipesCollection=client.db('recipesList').collection('recipes');
+    const recipesCollection = client.db('recipesList').collection('recipes');
 
     // create recipe
-    app.post('/recipes', async(req,res)=>{
-      const newRecipe=req.body;
-      const result= await recipesCollection.insertOne(newRecipe);
+    app.post('/recipes', async (req, res) => {
+      const newRecipe = req.body;
+      const result = await recipesCollection.insertOne(newRecipe);
       res.send(result);
     })
 
     // read all recipes
-    app.get('/recipes', async(req,res)=>{
-      const result=await recipesCollection.find().toArray();
+    app.get('/recipes', async (req, res) => {
+      const result = await recipesCollection.find().toArray();
       res.send(result)
     })
     // read single recipe
-    app.get('/recipes/:id',async(req, res)=>{
-      const id=req.params.id;
-      const query={
-        _id:new ObjectId(id)
+    app.get('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+      
+
+      const query = {
+        _id: new ObjectId(id)
       };
-      const result =await recipesCollection.findOne(query);
+      const result = await recipesCollection.findOne(query);
       res.send(result)
-    } )
+    })
     // update like count
-    app.patch('/recipes/:id', async(req,res)=>{
-      const id=req.params.id;
-      const likeCount=req.body.likeCount;
-      const filter={
+    app.patch('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+      
+
+      const likeCount = req.body.likeCount;
+      const filter = {
         _id: new ObjectId(id)
       }
-      const updatedDoc={
+      const updatedDoc = {
         $set: {
           likeCount
         }
@@ -65,31 +69,47 @@ async function run() {
 
     });
     // delete single recipe
-    app.delete('/recipes/:id', async(req, res)=>{
-      const id=req.params.id;
-      const query={
+    app.delete('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+      
+
+      const query = {
         _id: new ObjectId(id)
       };
       const result = await recipesCollection.deleteOne(query);
       res.send(result)
     })
     // update single recipe
-    app.put('/recipes/:id',async(req, res)=>{
-      const id=req.params.id;
-      const filter={
+    app.put('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+     
+
+      const filter = {
         _id: new ObjectId(id)
       };
-      const updatedRecipe=req.body;
-      const updatedDoc={
+      const updatedRecipe = req.body;
+      const updatedDoc = {
         $set: updatedRecipe
       };
-      const result=await recipesCollection.updateOne(filter, updatedDoc);
+      const result = await recipesCollection.updateOne(filter, updatedDoc);
       res.send(result);
     });
     // top six likeCount sort and limit
-    app.get('/recipes/top-six-like-count',async(req,res)=>{
-      const result=await recipesCollection.find().sort({likeCount: -1, _id:1}).limit(6).toArray()
-      res.send(result);
+    app.get('/top-recipes/', async (req, res) => {
+      try {
+
+        // const result = await recipesCollection.find().sort({
+        //   likeCount: -1,
+        //   preparationTimeMin: 1
+        // }).limit(6).toArray()
+        const result=await recipesCollection.aggregate([
+          {$sort: {likeCount: -1, _id: 1}}, {$limit: 6}
+        ]).toArray()
+        res.send(result);
+      } catch (error) {
+        console.error('Error in /recipes/top-six-like-count:', error);
+        res.status(500).send({ error: 'Something went wrong on the server' });
+      }
     })
     // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
@@ -101,10 +121,10 @@ async function run() {
 }
 run().catch(console.dir);
 
-app.get('/',(req,res)=>{
-    res.send('tastyNest is runnig now')
-    console.log('tastyNest server is running ')
+app.get('/', (req, res) => {
+  res.send('tastyNest is runnig now')
+  console.log('tastyNest server is running ')
 });
-app.listen(port, ()=>{
-    console.log(`server is running on port ${port}`)
+app.listen(port, () => {
+  console.log(`server is running on port ${port}`)
 })
